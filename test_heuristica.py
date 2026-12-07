@@ -20,7 +20,7 @@ class PruebasHeuristica(unittest.TestCase):
     def test_valor_de_moneda_especial_y_perspectiva_del_verde(self):
         juego = juego_de_prueba({(3, 3): 3, (2, 2): 1}, 9, 8)
         juego["pos"].update({VERDE: (1, 2), ROJO: (4, 3)})
-        # Verde está a un salto de la especial y rojo, a un salto de la normal.
+        # Verde está a un salto de la especial y rojo, a un salto de la normal
         self.assertAlmostEqual(evaluar(juego), 4 + 3 / 2 - 3 / 4)
         juego["pos"][VERDE], juego["pos"][ROJO] = (
             juego["pos"][ROJO], juego["pos"][VERDE]

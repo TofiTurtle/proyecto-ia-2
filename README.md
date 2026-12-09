@@ -15,3 +15,31 @@ Para ejecutar las pruebas de Minimax y de la heurística:
 ```bash
 python3 -m unittest -v
 ```
+
+## Juego completo en Windows
+
+Requiere Python 3 y Pygame. Probado con Python 3.13.7 y Pygame Community Edition 2.5.8, que se importa como `pygame`.
+
+Desde la raíz del proyecto, crea y activa el entorno virtual e instala la dependencia:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Si PowerShell impide ejecutar el script de activación, puedes usar directamente el intérprete del entorno:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
+
+En el menú, selecciona **Principiante**, **Intermedio** o **Experto** y haz clic en **Iniciar partida**. La máquina (verde) juega primero. En tu turno, haz clic en una casilla resaltada para mover al Yoshi rojo. Usa **Nueva partida** para reiniciar con la misma dificultad o **Volver al menú** para elegir otra.
+
+Para ejecutar las pruebas del motor, Minimax, la heurística y la interfaz, usa el intérprete del entorno:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest -v
+```

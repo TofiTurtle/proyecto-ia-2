@@ -12,8 +12,10 @@ VERDE = "verde"
 ROJO = "rojo"
 
 
+#============================ el tablero inicial =========================
+
 def crear_juego():
-    # monedas: (fila, columna) -> valor
+    # monedas: fila,columna -> valor
     monedas = {}
     for casilla in CASILLAS_CENTRALES:
         monedas[casilla] = VALOR_ESPECIAL
@@ -24,6 +26,7 @@ def crear_juego():
             if (fila, columna) not in monedas:
                 libres.append((fila, columna))
 
+    # sample lo q hace es sacar casillas sin repetir. Las especiales ya quedaron por fuera de libres
     for casilla in random.sample(libres, NUM_MONEDAS_NORMALES):
         monedas[casilla] = VALOR_NORMAL
 
@@ -33,16 +36,19 @@ def crear_juego():
             if (fila, columna) not in monedas:
                 libres.append((fila, columna))
 
+    # Volvimos a sacar las libres con TODAS las monedas puestas. De ahi salen los ioshis
     pos_verde, pos_rojo = random.sample(libres, 2)
 
     juego = {
         "monedas": monedas,
         "pos": {VERDE: pos_verde, ROJO: pos_rojo},
         "puntos": {VERDE: 0, ROJO: 0},
-        "turno": VERDE,   # la maquina (verde) siempre empieza
+        "turno": VERDE,   # la maquina VERDE siempre emieza
     }
     return juego
 
+
+#========================= movimientos y puntuacion =====================================
 
 def oponente(jugador):
     if jugador == VERDE:
@@ -58,6 +64,7 @@ def movimientos_validos(juego, jugador):
     for cambio_fila, cambio_columna in SALTOS_YOSHI:
         nueva_fila = fila + cambio_fila
         nueva_columna = columna + cambio_columna
+        # aca se valida o revisa donde cae el papulince. OJO VIVO esto es para evitar salirse o caerle encima al otro
         if nueva_fila < 0 or nueva_fila >= TAMANO:
             continue
         if nueva_columna < 0 or nueva_columna >= TAMANO:
@@ -70,6 +77,7 @@ def movimientos_validos(juego, jugador):
 
 
 def mover(juego, jugador, destino):
+    #validamos todo antes de tocar el estado. Esto lo usan la interfaz y miimax
     if juego_terminado(juego):
         raise ValueError("El juego ya termino")
     if jugador != juego["turno"]:
@@ -81,12 +89,13 @@ def mover(juego, jugador, destino):
 
     if destino in juego["monedas"]:
         juego["puntos"][jugador] += juego["monedas"][destino]
-        del juego["monedas"][destino]
+        del juego["monedas"][destino]  # ya se la llevo este yoshi, se saca del tablero
 
     juego["turno"] = oponente(jugador)
 
 
 def juego_terminado(juego):
+    # anque el marcador ya tenga ganador asegurado, seguimos hasta la ultima moneda
     return len(juego["monedas"]) == 0
 
 
@@ -101,7 +110,8 @@ def ganador(juego):
 
 
 def copiar(juego):
-    # para que minimax pueda probar jugadas sin dañar el juego real
+    # copiamos tambien los diccionarios de adentro. Con solo copiar el de afuera
+    # minimax se pone a recoger monedas de la partida real xd.
     return {
         "monedas": dict(juego["monedas"]),
         "pos": dict(juego["pos"]),
@@ -128,5 +138,6 @@ def mostrar(juego):
 
 
 if __name__ == "__main__":
+    #esto es pa revisar un tablero en consola corriendo motor.py directo
     juego = crear_juego()
     mostrar(juego)

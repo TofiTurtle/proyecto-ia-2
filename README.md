@@ -2,9 +2,11 @@
 
 Dos Yoshis se mueven como caballos de ajedrez en un tablero de 8 × 8 y compiten por recolectar monedas. Gana quien acumule más puntos cuando se agoten las monedas. La máquina controla al Yoshi verde y elige sus jugadas con Minimax a profundidad 2, 4 o 6, según la dificultad.
 
+Clona el repositorio con: `git clone https://github.com/TofiTurtle/proyecto-ia-2`
+
 ## Ejecución
 
-Necesitas Python 3. Desde la carpeta del repositorio, ejecuta este comando para generar y mostrar un tablero inicial en la terminal:
+Necesitas Python 3.10 o superior Desde la carpeta del repositorio, ejecuta este comando para generar y mostrar un tablero inicial en la terminal:
 
 ```bash
 python3 motor.py
@@ -14,6 +16,13 @@ Para ejecutar las pruebas de Minimax y de la heurística:
 
 ```bash
 python3 -m unittest -v
+```
+
+OJO! este comando cubre todas las pruebas INCLUYENDO interfaz (asi que asegurese de antes tener pygame instalado).
+Si desea probar aisladamente MINIMAX y la heuristica, el comando a ejecutar seria:
+
+```bash
+python -m unittest -v test_minimax test_heuristica
 ```
 
 ## Juego completo en Windows

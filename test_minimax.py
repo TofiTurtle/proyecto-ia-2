@@ -1,7 +1,8 @@
 import unittest
 
 from minimax import PROFUNDIDADES, construir_arbol, elegir_movimiento, propagar_utilidades
-from motor import ROJO, VERDE, copiar, movimientos_validos
+from motor import (ROJO, VERDE, copiar, ganador, juego_terminado, mover,
+                   movimientos_validos)
 
 
 def juego_de_prueba(monedas, puntos_verde=0, puntos_rojo=0):
@@ -95,3 +96,28 @@ class PruebasMinimax(unittest.TestCase):
         juego["turno"] = ROJO
         with self.assertRaises(ValueError):
             elegir_movimiento(juego, "principiante")
+
+    def test_recoge_la_ultima_moneda_aunque_el_verde_ya_no_pueda_ganar(self):
+        juego = juego_de_prueba({(6, 0): 1}, 9, 11)
+        juego["pos"].update({VERDE: (2, 0), ROJO: (2, 2)})
+
+        mover(juego, VERDE, elegir_movimiento(juego, "intermedio"))
+        self.assertEqual(juego["pos"][VERDE], (4, 1))
+        mover(juego, ROJO, (0, 1))
+        mover(juego, VERDE, elegir_movimiento(juego, "intermedio"))
+
+        self.assertTrue(juego_terminado(juego))
+        self.assertEqual(juego["puntos"], {VERDE: 10, ROJO: 11})
+        self.assertEqual(ganador(juego), ROJO)
+
+    def test_recoge_la_ultima_moneda_cuando_hay_varias_jugadas_ganadoras(self):
+        for dificultad in PROFUNDIDADES:
+            with self.subTest(dificultad=dificultad):
+                juego = juego_de_prueba({(6, 0): 1}, 11, 9)
+                juego["pos"].update({VERDE: (4, 1), ROJO: (0, 1)})
+
+                mover(juego, VERDE, elegir_movimiento(juego, dificultad))
+
+                self.assertTrue(juego_terminado(juego))
+                self.assertEqual(juego["puntos"], {VERDE: 12, ROJO: 9})
+                self.assertEqual(ganador(juego), VERDE)

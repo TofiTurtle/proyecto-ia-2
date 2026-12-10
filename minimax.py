@@ -55,6 +55,16 @@ def evaluar(juego):
     return 4 * diferencia + oportunidad_verde - oportunidad_rojo
 
 
+def _distancia_a_moneda(posicion, monedas):
+    distancias = _distancias_desde(posicion)
+    return min(distancias[casilla] for casilla in monedas)
+
+
+def _evaluar_recoleccion(juego):
+    distancia = _distancia_a_moneda(juego["pos"][VERDE], juego["monedas"])
+    return -len(juego["monedas"]) - distancia / (TAMANO * TAMANO)
+
+
 class Nodo:
     def __init__(self, jugador, profundidad, padre=None, movimiento=None):
         self.tipo = "MAX" if jugador == VERDE else "MIN"
@@ -64,21 +74,25 @@ class Nodo:
         self.movimiento = movimiento
 
 
-def construir_arbol(juego, profundidad_maxima, heuristica=evaluar):
+def construir_arbol(juego, profundidad_maxima, heuristica=evaluar, *, cerrar_partida=False):
     if type(profundidad_maxima) is not int or profundidad_maxima < 0:
         raise ValueError("La profundidad debe ser un entero no negativo")
 
     raiz = Nodo(juego["turno"], 0)
     niveles = [[raiz]] + [[] for _ in range(profundidad_maxima)]
     pendientes = [(raiz, juego)]
+    evaluar_hoja = _evaluar_recoleccion if cerrar_partida else heuristica
 
     while pendientes:
         nodo, estado = pendientes.pop()
         if juego_terminado(estado):
-            nodo.utilidad = _utilidad_terminal(estado)
+            nodo.utilidad = (
+                profundidad_maxima - nodo.profundidad if cerrar_partida
+                else _utilidad_terminal(estado)
+            )
             continue
         if nodo.profundidad == profundidad_maxima:
-            nodo.utilidad = heuristica(estado)
+            nodo.utilidad = evaluar_hoja(estado)
             continue
 
         jugador = estado["turno"]
@@ -110,7 +124,18 @@ def elegir_movimiento(juego, dificultad, heuristica=evaluar):
     if juego["turno"] != VERDE:
         raise ValueError("No es el turno del Yoshi verde")
 
-    niveles = construir_arbol(juego, PROFUNDIDADES[dificultad], heuristica)
+    monedas = juego["monedas"]
+    diferencia = juego["puntos"][VERDE] - juego["puntos"][ROJO]
+    cerrar_partida = heuristica is evaluar and abs(diferencia) > sum(monedas.values())
+    niveles = construir_arbol(juego, PROFUNDIDADES[dificultad], heuristica,
+                              cerrar_partida=cerrar_partida)
     propagar_utilidades(niveles)
+
+    if cerrar_partida:
+        mejor_nodo = max(niveles[1], key=lambda nodo: (
+            nodo.utilidad, -_distancia_a_moneda(nodo.movimiento, monedas)
+        ))
+        return mejor_nodo.movimiento
+
     mejor_nodo = max(niveles[1], key=lambda nodo: nodo.utilidad)
     return mejor_nodo.movimiento
